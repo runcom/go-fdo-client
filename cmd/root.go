@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/signal"
 
+	"github.com/fido-device-onboard/go-fdo"
+
 	"github.com/fido-device-onboard/go-fdo/tpm"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -116,6 +118,20 @@ func rootCmdInit() {
 	}
 }
 
+// capabilityFlags are the FDO 2.0 capability flags the client advertises in
+// DI, TO1 and TO2: FDO 1.1 and 2.0, no Delegate support and no vendor flags.
+// go-fdo's default advertises Delegate support and the placeholder vendor
+// flag "com.example.test". VendorUnique must be an empty, non-nil slice:
+// VendorCapFlags is a CBOR array and must not encode as null.
+//
+// TODO: revisit once Delegate support is wired in (set DelegateSupportFlag)
+// and once we have registered vendor capability flags to advertise, if any.
+var capabilityFlags = fdo.CapabilityFlags{
+	Flags:        []byte{fdo.Capb0SupFDO11 | fdo.Capb0SupFDO20},
+	VendorUnique: []string{},
+}
+
 func init() {
+	fdo.GlobalCapabilityFlags = capabilityFlags
 	rootCmdInit()
 }
